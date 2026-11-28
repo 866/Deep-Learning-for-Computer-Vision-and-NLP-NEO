@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSE loss landscape: linear, sigmoid, ReLU</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #0e1117; --panel: #161b24; --panel2: #1c2230; --line: #2a3242;
+    --text: #d9dee8; --muted: #8a94a8; --accent: #ff9f43; --cur: #ff4d6d;
+    --true: #2ee59d; --trail: #4cc9f0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 310px 1fr 430px; height: 100vh; gap: 8px; padding: 8px; }
+  .side { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-y: auto; }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  .loss-formula { color: #e6eaf5; font-size: 11.4px; margin: 4px 0 8px; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .loss-formula .katex-display { margin: 0.35em 0; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { flex: 1; background: transparent; color: var(--text); border: 0; padding: 7px 0; cursor: pointer; font: inherit; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: #2b3550; color: #fff; font-weight: 600; }
+  .formula { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #c7d2fe; margin: 6px 0 0; }
+  .row { display: grid; grid-template-columns: 22px 1fr 64px; align-items: center; gap: 8px; margin: 6px 0; }
+  .row.wide { grid-template-columns: 74px 1fr 52px; }
+  .row label { color: var(--muted); }
+  .row .val { text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  input[type=range] { width: 100%; accent-color: #7c8cff; }
+  input[type=number] { width: 64px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px; font: 12px ui-monospace, Menlo, Consolas, monospace; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  .btn:hover { border-color: #4a5672; }
+  .btn.primary { background: #2b3550; border-color: #3d4a6e; }
+  .chk { display: flex; align-items: center; gap: 7px; margin: 4px 0; cursor: pointer; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 3px; font: inherit; }
+  .readout { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .readout div { display: flex; justify-content: space-between; }
+  .readout .k { color: var(--muted); }
+  .readout .big { font-size: 14px; color: #fff; }
+  .note { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+  .grad-f { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-top: 6px; white-space: pre-wrap; }
+  .main { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  #plot3d { position: absolute; inset: 0; }
+  .legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); pointer-events: none; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .legend i.bar { border-radius: 2px; height: 3px; width: 14px; vertical-align: 2px; }
+  .right { display: grid; grid-template-rows: 1fr 1fr 0.8fr; gap: 8px; min-height: 0; }
+  .card .opt { position: absolute; top: 5px; right: 12px; z-index: 3; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; position: relative; min-height: 0; }
+  .card .title { position: absolute; top: 7px; left: 12px; font-size: 12px; color: var(--muted); z-index: 2; pointer-events: none; }
+  .card .plot { position: absolute; inset: 0; }
+  @media (max-width: 1200px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .main { height: 70vh; } .right { grid-template-rows: 360px 360px 300px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>MSE loss landscape</h1>
+    <div class="loss-formula" id="lossFormula">L(w, b) = (1/N) Σ (f(w·xᵢ + b) − yᵢ)²</div>
+
+    <h2>Model</h2>
+    <div class="seg" id="modelSeg">
+      <button data-m="linear" class="on">Linear</button>
+      <button data-m="sigmoid">Sigmoid</button>
+      <button data-m="relu">ReLU</button>
+    </div>
+    <div class="formula" id="formula">ŷ = w·x + b</div>
+
+    <h2>Parameters</h2>
+    <div class="row"><label for="wR">w</label><input type="range" id="wR" min="-20" max="20" step="0.01"><input type="number" id="wN" min="-20" max="20" step="0.1"></div>
+    <div class="row"><label for="bR">b</label><input type="range" id="bR" min="-20" max="20" step="0.01"><input type="number" id="bN" min="-20" max="20" step="0.1"></div>
+    <div class="note">Tip: click on the surface or the contour map to jump there.</div>
+
+    <h2>Loss and gradient at (w, b)</h2>
+    <div class="readout" id="readout"></div>
+    <div class="grad-f" id="gradFormula"></div>
+
+    <h2>Gradient descent</h2>
+    <div class="row wide"><label for="etaR">step η</label><input type="range" id="etaR" min="-3" max="1" step="0.01"><span class="val" id="etaV"></span></div>
+    <div class="btns">
+      <button class="btn primary" id="stepBtn">Step</button>
+      <button class="btn primary" id="runBtn">Run</button>
+      <button class="btn" id="clearBtn">Clear trail</button>
+    </div>
+
+    <h2>Gradient arrow</h2>
+    <label class="chk"><input type="checkbox" id="showArrow" checked> show arrow</label>
+    <div class="row wide" style="grid-template-columns:74px 1fr"><label>direction</label>
+      <select id="arrowSign"><option value="-1">−∇L (downhill)</option><option value="1">+∇L (uphill)</option></select></div>
+    <div class="row wide" style="grid-template-columns:74px 1fr"><label>length</label>
+      <select id="arrowMode"><option value="unit">fixed (direction only)</option><option value="step">GD step = η·|∇L|</option></select></div>
+
+    <h2>Data</h2>
+    <div class="row wide"><label for="nR">points N</label><input type="range" id="nR" min="5" max="200" step="1"><span class="val" id="nV"></span></div>
+    <div class="row wide"><label for="sR">noise k</label><input type="range" id="sR" min="0" max="30" step="0.1"><span class="val" id="sV"></span></div>
+    <div class="note">y = f(w*·x + b*) + k·σ<sub>signal</sub>·ε, ε ~ 𝒩(0, 1). Noise is measured in units of the signal's own spread: 0σ = exact fit (min MSE = 0), 1σ = noise as large as the signal, 30σ = signal buried in noise.</div>
+    <div class="row wide" style="grid-template-columns:74px 1fr auto"><label for="seedN">seed</label><input type="number" id="seedN" style="width:100%"><button class="btn" id="newData">New data</button></div>
+    <div class="note" id="trueInfo"></div>
+
+    <h2>View</h2>
+    <label class="chk"><input type="checkbox" id="logZ"> log scale: log₁₀(1 + MSE)</label>
+    <label class="chk"><input type="checkbox" id="showResid" checked> show residuals in data plot</label>
+    <label class="chk"><input type="checkbox" id="showTrue" checked> show true (w*, b*) and signal curve</label>
+    <div class="btns"><button class="btn" id="camBtn">Reset 3D view</button></div>
+  </aside>
+
+  <section class="main">
+    <div id="plot3d"></div>
+    <div class="legend">
+      <span><i style="background:var(--cur)"></i>current (w, b)</span>
+      <span><i class="bar" style="background:var(--accent)"></i>gradient arrow</span>
+      <span><i style="background:var(--true)"></i>true (w*, b*)</span>
+      <span><i class="bar" style="background:var(--trail)"></i>GD trail</span>
+      <span>drag to rotate · scroll to zoom · right-drag to pan</span>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card"><div class="title">Data and current fit</div><div class="plot" id="plotData"></div></div>
+    <div class="card"><div class="title">Loss contours (top view of the surface)</div><div class="plot" id="plotContour"></div></div>
+    <div class="card"><div class="title" id="histTitle">Loss history</div>
+      <label class="opt"><input type="checkbox" id="histLog"> log y</label>
+      <div class="plot" id="plotHist"></div></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+// ---------- constants ----------
+const W_MIN = -20, W_MAX = 20, B_MIN = -20, B_MAX = 20, GRID = 161;
+const X_MIN = -3, X_MAX = 3;
+const AR = { x: 1, y: 1, z: 0.75 };            // 3D aspect ratio (used to draw arrowheads)
+const DEFAULT_CAMERA = { eye: { x: 1.55, y: -1.55, z: 1.05 }, center: { x: 0, y: 0, z: -0.1 } };
+const C = { accent: "#ff9f43", cur: "#ff4d6d", true: "#2ee59d", trail: "#4cc9f0", text: "#d9dee8", muted: "#8a94a8", grid: "#2a3242" };
+
+const sigmoid = z => z >= 0 ? 1 / (1 + Math.exp(-z)) : (e => e / (1 + e))(Math.exp(z));
+const MODELS = {
+  linear:  { f: z => z, df: z => 1, eta: 0.05,
+             formula: "ŷ = w·x + b",
+             grad: "∂L/∂w = (2/N) Σ (ŷᵢ − yᵢ)·xᵢ\n∂L/∂b = (2/N) Σ (ŷᵢ − yᵢ)" },
+  sigmoid: { f: sigmoid, df: z => { const s = sigmoid(z); return s * (1 - s); }, eta: 2.0,
+             formula: "ŷ = σ(w·x + b),  σ(z) = 1/(1+e⁻ᶻ)",
+             grad: "∂L/∂w = (2/N) Σ (ŷᵢ − yᵢ)·σ(zᵢ)(1−σ(zᵢ))·xᵢ\n∂L/∂b = (2/N) Σ (ŷᵢ − yᵢ)·σ(zᵢ)(1−σ(zᵢ))" },
+  relu:    { f: z => z > 0 ? z : 0, df: z => z > 0 ? 1 : 0, eta: 0.05,
+             formula: "ŷ = ReLU(w·x + b) = max(0, w·x + b)",
+             grad: "∂L/∂w = (2/N) Σ (ŷᵢ − yᵢ)·𝟙[zᵢ>0]·xᵢ\n∂L/∂b = (2/N) Σ (ŷᵢ − yᵢ)·𝟙[zᵢ>0]" },
+};
+
+// ---------- state ----------
+const state = {
+  model: "linear", w: -6, b: 6,
+  n: 40, noiseK: 0.2, seed: 7, sigStd: 1,
+  xs: [], ys: [], trueW: 0, trueB: 0,
+  logZ: false, showResid: true, showTrue: true, showArrow: true,
+  arrowSign: -1, arrowMode: "unit", eta: MODELS.linear.eta,
+  trail: [], running: false,
+  history: [], histVersion: 0, histLog: false,   // MSE after every GD step (index = step), never truncated
+  surf: null,                                  // cached surface + ranges
+};
+
+// ---------- math ----------
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const T  = L => state.logZ ? Math.log10(1 + L) : L;     // displayed altitude
+
+function generateData() {
+  const rng = mulberry32(state.seed >>> 0);
+  const m = MODELS[state.model];
+  let tw; do { tw = -4 + 8 * rng(); } while (Math.abs(tw) < 0.8);
+  let tb = -3 + 6 * rng();
+  if (state.model === "relu") {           // make sure the hidden ReLU is active for a decent share of x
+    const act = linspace(X_MIN, X_MAX, 61).filter(x => tw * x + tb > 0).length / 61;
+    if (act < 0.35) tb = Math.abs(tb) + 1.5;
+  }
+  state.trueW = tw; state.trueB = tb;
+  // The noise draws ε are fixed by the seed, so moving the noise slider morphs the same
+  // points continuously as the noise level k changes.
+  state.xs = []; const sig = [], eps = [];
+  for (let i = 0; i < state.n; i++) {
+    const x = X_MIN + (X_MAX - X_MIN) * rng();
+    state.xs.push(x); sig.push(m.f(tw * x + tb)); eps.push(gauss(rng));
+  }
+  // noise std is measured in units of the signal's own std (σ_signal): y = f + k·σ_signal·ε
+  const mu = sig.reduce((a, v) => a + v, 0) / sig.length;
+  const sd = Math.sqrt(sig.reduce((a, v) => a + (v - mu) ** 2, 0) / sig.length) || 1;
+  state.sigStd = sd;
+  state.ys = sig.map((s, i) => s + state.noiseK * sd * eps[i]);
+}
+
+function lossAt(w, b) {
+  const { f } = MODELS[state.model], xs = state.xs, ys = state.ys, n = xs.length;
+  let L = 0;
+  for (let i = 0; i < n; i++) { const r = f(w * xs[i] + b) - ys[i]; L += r * r; }
+  return L / n;
+}
+
+function lossGrad(w, b) {
+  const { f, df } = MODELS[state.model], xs = state.xs, ys = state.ys, n = xs.length;
+  let L = 0, gw = 0, gb = 0, dsum = 0;
+  for (let i = 0; i < n; i++) {
+    const z = w * xs[i] + b, r = f(z) - ys[i], d = df(z), g = 2 * r * d;
+    L += r * r; gw += g * xs[i]; gb += g; dsum += d;
+  }
+  return { L: L / n, gw: gw / n, gb: gb / n, meanD: dsum / n };
+}
+
+function computeSurface() {
+  const ws = linspace(W_MIN, W_MAX, GRID), bs = linspace(B_MIN, B_MAX, GRID);
+  const raw = [], z = [];
+  let zMin = Infinity, zMax = -Infinity, minL = Infinity, minW = 0, minB = 0;
+  for (let j = 0; j < GRID; j++) {
+    const rr = [], zz = [];
+    for (let i = 0; i < GRID; i++) {
+      const L = lossAt(ws[i], bs[j]), t = T(L);
+      rr.push(L); zz.push(t);
+      if (t < zMin) zMin = t; if (t > zMax) zMax = t;
+      if (L < minL) { minL = L; minW = ws[i]; minB = bs[j]; }
+    }
+    raw.push(rr); z.push(zz);
+  }
+  const zr = (zMax - zMin) || 1;
+  state.surf = { ws, bs, raw, z, zMin, zMax, zLo: zMin - 0.08 * zr, zHi: zMax + 0.04 * zr, minL, minW, minB };
+}
+
+// ---------- geometry for arrows (drawn in the normalized 3D box so heads look right) ----------
+function toN(p) { const s = state.surf; return [(p[0] - W_MIN) / (W_MAX - W_MIN) * AR.x, (p[1] - B_MIN) / (B_MAX - B_MIN) * AR.y, (p[2] - s.zLo) / (s.zHi - s.zLo) * AR.z]; }
+function fromN(q) { const s = state.surf; return [W_MIN + q[0] / AR.x * (W_MAX - W_MIN), B_MIN + q[1] / AR.y * (B_MAX - B_MIN), s.zLo + q[2] / AR.z * (s.zHi - s.zLo)]; }
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]); return l > 1e-12 ? mul(a, 1 / l) : null; };
+
+// Returns head polyline points (tip -> wing -> tip -> wing ...), in data coords.
+function arrowHead(prev, tip, size, flat) {
+  const P = toN(prev), Q = toN(tip);
+  const u = norm(sub(Q, P)); if (!u) return [];
+  let v = norm(cross(u, [0, 0, 1])) || [1, 0, 0];
+  const wv = norm(cross(u, v)) || [0, 0, 1];
+  const base = sub(Q, mul(u, size));
+  const wings = flat ? [v, mul(v, -1)] : [v, mul(v, -1), wv, mul(wv, -1)];
+  const pts = [];
+  for (const d of wings) { pts.push(tip); pts.push(fromN(add(base, mul(d, size * 0.45)))); }
+  pts.push(tip);
+  return pts;
+}
+
+// Direction / length of the arrow in the (w, b) plane, clipped to the box.
+function arrowVector(w, b, gw, gb) {
+  const g = Math.hypot(gw, gb);
+  if (!state.showArrow || g < 1e-12) return null;
+  const dw = state.arrowSign * gw / g, db = state.arrowSign * gb / g;
+  let len = state.arrowMode === "unit" ? 5 : Math.max(0.05, state.eta * g);
+  // clip to the parameter box
+  const lim = (p, d, lo, hi) => d > 0 ? (hi - p) / d : d < 0 ? (lo - p) / d : Infinity;
+  len = Math.min(len, lim(w, dw, W_MIN, W_MAX), lim(b, db, B_MIN, B_MAX));
+  if (!(len > 1e-6)) return null;
+  return { dw, db, len, g };
+}
+
+// ---------- plots ----------
+const AXIS3D = (title, range) => ({ title: { text: title, font: { color: C.text } }, range, color: C.muted, gridcolor: C.grid, zerolinecolor: "#3a445a", backgroundcolor: "#121722", showbackground: true });
+const darkLayout = { paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { color: C.text, size: 11 } };
+const zTitle = () => state.logZ ? "log₁₀(1+MSE)" : "MSE";
+
+// Plotly's gl3d re-applies layout.scene.camera on every restyle/react, so the live camera
+// (whatever the user rotated to) must be copied back into the layout before each redraw.
+let camera3d = JSON.parse(JSON.stringify(DEFAULT_CAMERA));
+// Plotly (2.35) sets camera.mode = 'turntable' on every redraw, and that setter schedules a
+// camera keyframe 500 ms in the future, which overrides any mouse rotation made meanwhile.
+// So with continuous redraws (gradient descent running) the view could not be rotated.
+// Patch the scene so re-assigning the *same* mode is a no-op.
+function patchScene(sc) {
+  if (!sc || sc.__modePatched) return;
+  const orig = sc.updateFx;
+  sc.updateFx = function (...args) {
+    const real = this.camera;
+    if (!real) return orig.apply(this, args);
+    this.camera = new Proxy(real, {
+      set(t, k, v) { if (k === "mode" && t.mode === v) return true; t[k] = v; return true; },
+    });
+    try { return orig.apply(this, args); } finally { this.camera = real; }
+  };
+  sc.__modePatched = true;
+}
+
+function saveCamera() {
+  const gd = $("plot3d");
+  const sc = gd._fullLayout && gd._fullLayout.scene && gd._fullLayout.scene._scene;
+  patchScene(sc);
+  if (sc && typeof sc.getCamera === "function") camera3d = sc.getCamera();
+  if (gd.layout && gd.layout.scene) gd.layout.scene.camera = camera3d;
+}
+
+function build3D() {
+  saveCamera();
+  const s = state.surf;
+  const surface = {
+    type: "surface", x: s.ws, y: s.bs, z: s.z, customdata: s.raw,
+    colorscale: "Viridis", opacity: 0.88, showscale: true,
+    colorbar: { thickness: 12, len: 0.6, x: 0.98, title: { text: zTitle(), side: "right" }, tickfont: { color: C.muted } },
+    contours: { z: { show: true, usecolormap: true, project: { z: true }, highlightcolor: "#ffffff" } },
+    hovertemplate: "w=%{x:.2f}<br>b=%{y:.2f}<br>MSE=%{customdata:.4g}<extra></extra>",
+    lighting: { ambient: 0.65, diffuse: 0.6, specular: 0.15, roughness: 0.8 },
+  };
+  const line = (color, width, extra = {}) => ({ type: "scatter3d", mode: "lines", x: [], y: [], z: [], line: { color, width }, hoverinfo: "skip", showlegend: false, ...extra });
+  const traces = [
+    surface,                                                       // 0
+    line("rgba(255,184,107,0.75)", 5),                             // 1 floor arrow
+    line(C.accent, 9),                                             // 2 arrow along surface
+    line("rgba(255,77,109,0.7)", 3, { line: { color: "rgba(255,77,109,0.7)", width: 3, dash: "dash" } }), // 3 drop line
+    line(C.trail, 6),                                              // 4 trail
+    { type: "scatter3d", mode: "markers", x: [], y: [], z: [], marker: { size: 6, color: C.true, symbol: "diamond", line: { color: "#0b3", width: 1 } }, hovertemplate: "true w*=%{x:.2f}, b*=%{y:.2f}<extra></extra>", showlegend: false }, // 5
+    { type: "scatter3d", mode: "markers", x: [], y: [], z: [], marker: { size: 7, color: C.cur, line: { color: "#fff", width: 1 } }, hovertemplate: "w=%{x:.2f}, b=%{y:.2f}<extra></extra>", showlegend: false }, // 6
+  ];
+  const layout = {
+    ...darkLayout, margin: { l: 0, r: 0, t: 0, b: 0 }, uirevision: "keep",
+    scene: {
+      uirevision: "keep", camera: camera3d, aspectmode: "manual", aspectratio: AR,
+      xaxis: AXIS3D("w", [W_MIN, W_MAX]), yaxis: AXIS3D("b", [B_MIN, B_MAX]), zaxis: AXIS3D(zTitle(), [s.zLo, s.zHi]),
+    },
+  };
+  Plotly.react("plot3d", traces, layout, { responsive: true, displaylogo: false });
+}
+
+function buildData() {
+  const ys = state.ys, m = MODELS[state.model];
+  const xt = linspace(X_MIN, X_MAX, 200);
+  const yt = xt.map(x => m.f(state.trueW * x + state.trueB));   // E[y | x]: noise has zero mean
+  const all = ys.concat(yt);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = 0.18 * ((hi - lo) || 1);
+  const traces = [
+    { type: "scatter", mode: "lines", x: [], y: [], line: { color: "rgba(255,77,109,0.45)", width: 1 }, hoverinfo: "skip", name: "residual" },  // 0
+    { type: "scatter", mode: "lines", x: xt, y: yt, line: { color: C.true, width: 1.5, dash: "dash" }, name: "signal E[y|x]", visible: state.showTrue }, // 1
+    { type: "scatter", mode: "markers", x: state.xs, y: ys, marker: { color: "#9fb4ff", size: 6, line: { color: "#20304f", width: 1 } }, name: "data", hovertemplate: "x=%{x:.2f}, y=%{y:.2f}<extra></extra>" }, // 2
+    { type: "scatter", mode: "lines", x: xt, y: [], line: { color: C.cur, width: 2.5 }, name: "current fit" }, // 3
+  ];
+  const layout = {
+    ...darkLayout, margin: { l: 42, r: 12, t: 28, b: 34 }, uirevision: "keep",
+    xaxis: { title: { text: "x", standoff: 2 }, range: [X_MIN - 0.2, X_MAX + 0.2], gridcolor: C.grid, zerolinecolor: "#3a445a" },
+    yaxis: { title: { text: "y", standoff: 2 }, range: [lo - pad, hi + pad], gridcolor: C.grid, zerolinecolor: "#3a445a" },
+    legend: { orientation: "h", x: 1, xanchor: "right", y: 1.1, font: { size: 10 } },
+  };
+  Plotly.react("plotData", traces, layout, { responsive: true, displaylogo: false });
+}
+
+function buildContour() {
+  const s = state.surf;
+  const traces = [
+    { type: "contour", x: s.ws, y: s.bs, z: s.z, customdata: s.raw, colorscale: "Viridis", showscale: false, ncontours: 32,
+      contours: { coloring: "fill" }, line: { width: 0.4, color: "rgba(0,0,0,0.35)" },
+      hovertemplate: "w=%{x:.2f}<br>b=%{y:.2f}<br>MSE=%{customdata:.4g}<extra></extra>" },            // 0
+    { type: "scatter", mode: "lines", x: [], y: [], line: { color: C.trail, width: 2 }, hoverinfo: "skip", showlegend: false },  // 1 trail
+    { type: "scatter", mode: "markers", x: [], y: [], marker: { color: C.true, size: 10, symbol: "diamond", line: { color: "#063", width: 1 } }, hovertemplate: "true (%{x:.2f}, %{y:.2f})<extra></extra>", showlegend: false }, // 2
+    { type: "scatter", mode: "markers", x: [], y: [], marker: { color: C.cur, size: 10, line: { color: "#fff", width: 1.5 } }, hoverinfo: "skip", showlegend: false }, // 3
+  ];
+  const layout = {
+    ...darkLayout, margin: { l: 42, r: 12, t: 28, b: 34 }, uirevision: "keep",
+    xaxis: { title: { text: "w", standoff: 2 }, range: [W_MIN, W_MAX], gridcolor: C.grid, constrain: "domain" },
+    yaxis: { title: { text: "b", standoff: 2 }, range: [B_MIN, B_MAX], gridcolor: C.grid, scaleanchor: "x", constrain: "domain" },
+    annotations: [],
+  };
+  Plotly.react("plotContour", traces, layout, { responsive: true, displaylogo: false });
+}
+
+// History is appended incrementally (extendTraces) so very long runs stay cheap.
+let histPlotted = 0, histPlottedVersion = -1;
+function resetHistory() { state.history = []; state.histVersion++; }
+function buildHistory() {
+  const tL = lossAt(state.trueW, state.trueB);
+  const traces = [{ type: "scattergl", mode: "lines+markers", x: [], y: [], line: { color: C.trail, width: 2 },
+                    marker: { size: 3, color: C.trail }, hovertemplate: "step %{x}<br>MSE=%{y:.4g}<extra></extra>", showlegend: false }];
+  const layout = {
+    ...darkLayout, margin: { l: 52, r: 12, t: 28, b: 34 }, uirevision: "keep",
+    xaxis: { title: { text: "step", standoff: 2 }, rangemode: "tozero", gridcolor: C.grid, zerolinecolor: "#3a445a" },
+    yaxis: { title: { text: "MSE", standoff: 2 }, type: state.histLog ? "log" : "linear", gridcolor: C.grid, zerolinecolor: "#3a445a", exponentformat: "power" },
+    // reference: loss at the true parameters (the noise floor)
+    shapes: state.showTrue ? [{ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: tL, y1: tL, line: { color: C.true, width: 1, dash: "dash" } }] : [],
+    annotations: state.showTrue ? [{ xref: "paper", x: 1, xanchor: "right", yref: "y", y: state.histLog ? Math.log10(Math.max(tL, 1e-12)) : tL, yanchor: "bottom",
+                    text: "L(w*, b*) = " + fmt(tL), showarrow: false, font: { size: 10, color: C.true } }] : [],
+  };
+  Plotly.react("plotHist", traces, layout, { responsive: true, displaylogo: false, displayModeBar: false });  // toolbar would cover the "log y" toggle
+  histPlottedVersion = -1;                       // force a full redraw of the line on next update
+}
+function updateHistory() {
+  const H = state.history;
+  if (histPlottedVersion !== state.histVersion || H.length < histPlotted) {
+    Plotly.restyle("plotHist", { x: [H.map((_, i) => i)], y: [H.slice()] }, [0]);
+  } else if (H.length > histPlotted) {
+    const xs = [], ys = [];
+    for (let i = histPlotted; i < H.length; i++) { xs.push(i); ys.push(H[i]); }
+    Plotly.extendTraces("plotHist", { x: [xs], y: [ys] }, [0]);
+  }
+  histPlotted = H.length; histPlottedVersion = state.histVersion;
+  $("histTitle").textContent = H.length
+    ? `Loss history · step ${H.length - 1} · MSE ${fmt(H[H.length - 1])}`
+    : "Loss history · press Step or Run";
+}
+
+// ---------- dynamic update (point, arrow, fit, readouts) ----------
+// ---------- 3D interaction tracking ----------
+let dragging3d = false, wheeling3d = false, wheelTimer = null;
+const view3dBusy = () => dragging3d || wheeling3d;
+const BUSY_REDRAW_MS = 66;
+let last3dDraw = 0, trailing3d = null;
+// gl3d fires plotly_click on mouse *press*, so a rotation drag would count as a click.
+// Only treat it as a click if the pointer is released without moving.
+let press3d = null;
+function on3dClick(w, b) {
+  if (!press3d) return setParams(w, b);
+  if (press3d.up) { if (!press3d.moved) setParams(w, b); }
+  else press3d.pick = { w, b };                // decide on release
+}
+function trackInteraction() {
+  const el = $("plot3d");
+  // capture phase: we see the event before Plotly's own handlers
+  el.addEventListener("pointerdown", e => {
+    dragging3d = true;
+    press3d = { x: e.clientX, y: e.clientY, moved: false, up: false, pick: null };
+  }, true);
+  window.addEventListener("pointermove", e => {
+    if (press3d && !press3d.up && Math.hypot(e.clientX - press3d.x, e.clientY - press3d.y) > 4) press3d.moved = true;
+  }, true);
+  const release = () => {
+    if (press3d && !press3d.up) {
+      press3d.up = true;
+      if (press3d.pick && !press3d.moved) setParams(press3d.pick.w, press3d.pick.b);
+    }
+    if (dragging3d) { dragging3d = false; scheduleUpdate(); }
+  };
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  el.addEventListener("wheel", () => {
+    wheeling3d = true; clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheeling3d = false; scheduleUpdate(); }, 250);
+  }, { capture: true, passive: true });
+}
+
+let pending = false;
+function scheduleUpdate() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; updateDynamic(); }); } }
+
+function updateDynamic() {
+  const s = state.surf, { w, b } = state, m = MODELS[state.model];
+  const { L, gw, gb, meanD } = lossGrad(w, b);
+  const zr = s.zHi - s.zLo, lift = 0.012 * zr;
+  const z0 = T(L) + lift, zFloor = s.zLo + 0.003 * zr;
+
+  // --- arrows ---
+  const av = arrowVector(w, b, gw, gb);
+  let floor = { x: [], y: [], z: [] }, path = { x: [], y: [], z: [] }, ann = [];
+  if (av) {
+    const ew = w + av.dw * av.len, eb = b + av.db * av.len;
+    // floor arrow (straight, in the w-b plane)
+    const fs = [w, b, zFloor], fe = [ew, eb, zFloor];
+    const fpts = [fs, ...arrowHead(fs, fe, 0.045, true)];
+    floor = { x: fpts.map(p => p[0]), y: fpts.map(p => p[1]), z: fpts.map(p => p[2]) };
+    // arrow that follows the surface: shows how the loss actually changes along ±∇
+    const K = 28, pts = [];
+    for (let k = 0; k <= K; k++) { const t = av.len * k / K, pw = w + av.dw * t, pb = b + av.db * t; pts.push([pw, pb, T(lossAt(pw, pb)) + lift]); }
+    const all = pts.concat(arrowHead(pts[K - 1], pts[K], 0.05, false).slice(1));
+    path = { x: all.map(p => p[0]), y: all.map(p => p[1]), z: all.map(p => p[2]) };
+    ann = [{ x: ew, y: eb, ax: w, ay: b, xref: "x", yref: "y", axref: "x", ayref: "y", showarrow: true, text: "",
+             arrowhead: 2, arrowsize: 1.1, arrowwidth: 2.5, arrowcolor: C.accent }];
+  }
+
+  // --- trail ---
+  const tr = state.trail;
+  const trail3 = { x: tr.map(p => p.w), y: tr.map(p => p.b), z: tr.map(p => T(p.L) + lift) };
+
+  const showT = state.showTrue;
+  const tL = lossAt(state.trueW, state.trueB);
+  // While the user rotates/zooms, keep redrawing the 3D scene but at a lower rate
+  // (~15 fps) so the rotation stays smooth; saveCamera() keeps the live view intact.
+  const now = performance.now();
+  if (view3dBusy() && now - last3dDraw < BUSY_REDRAW_MS) {
+    if (!trailing3d) trailing3d = setTimeout(() => { trailing3d = null; scheduleUpdate(); }, BUSY_REDRAW_MS);
+  } else {
+    last3dDraw = now;
+    saveCamera();
+    Plotly.restyle("plot3d", {
+      x: [floor.x, path.x, [w, w], trail3.x, showT ? [state.trueW] : [], [w]],
+      y: [floor.y, path.y, [b, b], trail3.y, showT ? [state.trueB] : [], [b]],
+      z: [floor.z, path.z, [zFloor, z0], trail3.z, showT ? [T(tL) + lift] : [], [z0]],
+    }, [1, 2, 3, 4, 5, 6]);
+  }
+
+  // --- data plot ---
+  const xt = linspace(X_MIN, X_MAX, 200);
+  const rx = [], ry = [];
+  if (state.showResid) state.xs.forEach((x, i) => { rx.push(x, x, null); ry.push(state.ys[i], m.f(w * x + b), null); });
+  Plotly.restyle("plotData", { x: [rx, xt], y: [ry, xt.map(x => m.f(w * x + b))] }, [0, 3]);
+
+  // --- contour plot ---
+  Plotly.update("plotContour",
+    { x: [tr.map(p => p.w), showT ? [state.trueW] : [], [w]], y: [tr.map(p => p.b), showT ? [state.trueB] : [], [b]] },
+    { annotations: ann }, [1, 2, 3]);
+
+  updateHistory();
+
+  // --- readouts ---
+  const g = Math.hypot(gw, gb);
+  const extra = state.model === "sigmoid" ? `<div><span class="k">mean σ′(z)</span><span>${fmt(meanD)}</span></div>`
+              : state.model === "relu" ? `<div><span class="k">active units (z&gt;0)</span><span>${(meanD * 100).toFixed(0)}%</span></div>` : "";
+  $("readout").innerHTML = `
+    <div><span class="k">MSE L</span><span class="big">${fmt(L)}</span></div>
+    <div><span class="k">∂L/∂w</span><span>${fmt(gw)}</span></div>
+    <div><span class="k">∂L/∂b</span><span>${fmt(gb)}</span></div>
+    <div><span class="k">|∇L|</span><span>${fmt(g)}</span></div>
+    <div><span class="k">−η∇L step</span><span>(${fmt(-state.eta * gw)}, ${fmt(-state.eta * gb)})</span></div>
+    ${extra}
+    <div style="margin-top:4px;border-top:1px solid var(--line);padding-top:4px"><span class="k">grid min</span><span>${fmt(s.minL)} @ (${s.minW.toFixed(1)}, ${s.minB.toFixed(1)})</span></div>`;
+}
+
+function fmt(v) {
+  if (!isFinite(v)) return String(v);
+  const a = Math.abs(v);
+  if (a === 0) return "0";
+  if (a >= 1e5 || a < 1e-4) return v.toExponential(2);
+  return v.toPrecision(4).replace(/\.?0+$/, "") ;
+}
+
+// ---------- full rebuilds ----------
+function rebuildSurface() { computeSurface(); build3D(); buildContour(); scheduleUpdate(); }
+function rebuildAll() {
+  stopRun(); state.trail = []; resetHistory();
+  generateData(); computeSurface();
+  build3D(); buildData(); buildContour(); buildHistory();
+  $("trueInfo").textContent = `Hidden parameters: w* = ${state.trueW.toFixed(2)}, b* = ${state.trueB.toFixed(2)}`;
+  scheduleUpdate();
+}
+
+// ---------- gradient descent ----------
+function gdStep() {
+  const { L, gw, gb } = lossGrad(state.w, state.b);
+  if (!state.trail.length) state.trail.push({ w: state.w, b: state.b, L });
+  if (!state.history.length) state.history.push(L);          // step 0 = starting point
+  const nw = clamp(state.w - state.eta * gw, W_MIN, W_MAX), nb = clamp(state.b - state.eta * gb, B_MIN, B_MAX);
+  if (!isFinite(nw) || !isFinite(nb)) return 0;
+  const moved = Math.hypot(nw - state.w, nb - state.b);
+  state.w = nw; state.b = nb;
+  const newL = lossAt(nw, nb);
+  state.trail.push({ w: nw, b: nb, L: newL });
+  state.history.push(newL);
+  if (state.trail.length > 3000) state.trail.shift();
+  syncParamInputs(); scheduleUpdate();
+  return moved;
+}
+let runSteps = 0;
+function runLoop() {
+  if (!state.running) return;
+  const moved = gdStep();
+  if (moved < 1e-6 || ++runSteps > 5000) { stopRun(); return; }
+  requestAnimationFrame(runLoop);
+}
+function startRun() { state.running = true; runSteps = 0; $("runBtn").textContent = "Pause"; requestAnimationFrame(runLoop); }
+function stopRun() { state.running = false; $("runBtn").textContent = "Run"; }
+
+// ---------- UI wiring ----------
+const $ = id => document.getElementById(id);
+function syncParamInputs() {
+  $("wR").value = state.w; $("bR").value = state.b;
+  $("wN").value = state.w.toFixed(2); $("bN").value = state.b.toFixed(2);
+}
+function setParams(w, b, fromUser = true) {
+  state.w = clamp(+w, W_MIN, W_MAX); state.b = clamp(+b, B_MIN, B_MAX);
+  if (fromUser) { stopRun(); state.trail = []; resetHistory(); }
+  syncParamInputs(); scheduleUpdate();
+}
+function syncEta() { $("etaR").value = Math.log10(state.eta); $("etaV").textContent = fmt(state.eta); }
+
+function setModel(mk) {
+  state.model = mk;
+  document.querySelectorAll("#modelSeg button").forEach(btn => btn.classList.toggle("on", btn.dataset.m === mk));
+  $("formula").textContent = MODELS[mk].formula;
+  $("gradFormula").textContent = MODELS[mk].grad;
+  state.eta = MODELS[mk].eta; syncEta();
+  rebuildAll();
+}
+
+function init() {
+  $("wR").addEventListener("input", e => setParams(e.target.value, state.b));
+  $("bR").addEventListener("input", e => setParams(state.w, e.target.value));
+  $("wN").addEventListener("change", e => setParams(e.target.value, state.b));
+  $("bN").addEventListener("change", e => setParams(state.w, e.target.value));
+
+  $("modelSeg").addEventListener("click", e => { const m = e.target.dataset && e.target.dataset.m; if (m && m !== state.model) setModel(m); });
+
+  $("nR").value = state.n; $("nV").textContent = state.n;
+  $("nR").addEventListener("input", e => { state.n = +e.target.value; $("nV").textContent = state.n; rebuildAll(); });
+  const showNoise = () => { $("sR").value = state.noiseK; $("sV").textContent = state.noiseK.toFixed(2) + "σ"; };
+  showNoise();
+  $("sR").addEventListener("input", e => { state.noiseK = +e.target.value; showNoise(); rebuildAll(); });
+  $("seedN").value = state.seed;
+  $("seedN").addEventListener("change", e => { state.seed = Math.floor(+e.target.value) || 0; rebuildAll(); });
+  $("newData").addEventListener("click", () => { state.seed = Math.floor(Math.random() * 1e6); $("seedN").value = state.seed; rebuildAll(); });
+
+  $("etaR").addEventListener("input", e => { state.eta = Math.pow(10, +e.target.value); $("etaV").textContent = fmt(state.eta); scheduleUpdate(); });
+  $("stepBtn").addEventListener("click", () => { stopRun(); gdStep(); });
+  $("runBtn").addEventListener("click", () => state.running ? stopRun() : startRun());
+  $("clearBtn").addEventListener("click", () => { state.trail = []; scheduleUpdate(); });
+
+  $("showArrow").addEventListener("change", e => { state.showArrow = e.target.checked; scheduleUpdate(); });
+  $("arrowSign").addEventListener("change", e => { state.arrowSign = +e.target.value; scheduleUpdate(); });
+  $("arrowMode").addEventListener("change", e => { state.arrowMode = e.target.value; scheduleUpdate(); });
+
+  $("logZ").addEventListener("change", e => { state.logZ = e.target.checked; rebuildSurface(); });
+  $("showResid").addEventListener("change", e => { state.showResid = e.target.checked; scheduleUpdate(); });
+  $("showTrue").addEventListener("change", e => { state.showTrue = e.target.checked; Plotly.restyle("plotData", { visible: state.showTrue }, [1]); buildHistory(); scheduleUpdate(); });
+  $("histLog").addEventListener("change", e => { state.histLog = e.target.checked; buildHistory(); scheduleUpdate(); });
+  $("camBtn").addEventListener("click", () => {
+    camera3d = JSON.parse(JSON.stringify(DEFAULT_CAMERA));
+    Plotly.relayout("plot3d", { "scene.camera": camera3d });
+  });
+
+  setModel("linear");
+  syncParamInputs();
+
+  // click-to-jump on the surface and on the contour map
+  trackInteraction();
+  $("plot3d").on("plotly_relayout", ev => { if (ev && ev["scene.camera"]) camera3d = ev["scene.camera"]; });
+  $("plot3d").on("plotly_click", ev => { const p = ev.points && ev.points[0]; if (p && p.curveNumber === 0) on3dClick(p.x, p.y); });
+  $("plotContour").on("plotly_click", ev => { const p = ev.points && ev.points[0]; if (p) setParams(p.x, p.y); });
+}
+function renderLossFormula() {
+  if (!window.katex) return;          // CDN unavailable: keep the plain-text fallback
+  katex.render(String.raw`\mathcal{L}(w,b)=\frac{1}{N}\sum_{i=1}^{N}\bigl(f(w\,x_i+b)-y_i\bigr)^{2}`,
+               $("lossFormula"), { displayMode: true, throwOnError: false });
+}
+renderLossFormula();
+init();
+</script>
+</body>
+</html>
