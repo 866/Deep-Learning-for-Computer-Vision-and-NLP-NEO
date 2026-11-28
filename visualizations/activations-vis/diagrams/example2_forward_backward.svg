@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/></marker><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="1000" height="330" rx="12" fill="#ffffff"/>
+<text x="500.0" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Приклад 2.2 — два нейрони послідовно: forward і backward</text>
+<rect x="20.0" y="86.0" width="80.0" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="60.0" y="110.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >x = 1</text>
+<rect x="125.0" y="86.0" width="100.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="175.0" y="110.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z₁ = 0.5</text>
+<line x1="102.0" y1="105.0" x2="122.0" y2="105.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="112.5" y="79.0" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb" >×w₁=0.5</text>
+<rect x="240.0" y="86.0" width="120.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="300.0" y="110.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >a₁ = 0.6225</text>
+<line x1="227.0" y1="105.0" x2="237.0" y2="105.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="232.5" y="79.0" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb" >σ</text>
+<rect x="380.0" y="86.0" width="120.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="440.0" y="110.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z₂ = 0.3113</text>
+<line x1="362.0" y1="105.0" x2="377.0" y2="105.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="370.0" y="79.0" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb" >×w₂=0.5</text>
+<rect x="520.0" y="86.0" width="120.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="580.0" y="110.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >ŷ = 0.5772</text>
+<line x1="502.0" y1="105.0" x2="517.0" y2="105.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="510.0" y="79.0" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb" >σ</text>
+<rect x="670.0" y="86.0" width="120.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="730.0" y="110.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >L = 0.1788</text>
+<line x1="642.0" y1="105.0" x2="667.0" y2="105.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="655.0" y="79.0" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb" >MSE</text>
+<text x="870.0" y="110.0" text-anchor="start" font-size="14" font-weight="700" fill="#2563eb" >FORWARD →</text>
+<rect x="655.0" y="206.0" width="150.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="730.0" y="230.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂ŷ = −0.8456</text>
+<rect x="485.0" y="206.0" width="150.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="560.0" y="230.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂z₂ = −0.2063</text>
+<line x1="653.0" y1="225.0" x2="638.0" y2="225.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<text x="645.0" y="263.0" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626" >× σ′ = 0.2440</text>
+<rect x="315.0" y="206.0" width="150.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="390.0" y="230.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂a₁ = −0.1032</text>
+<line x1="483.0" y1="225.0" x2="468.0" y2="225.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<text x="475.0" y="263.0" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626" >× w₂ = 0.5</text>
+<rect x="135.0" y="206.0" width="150.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="210.0" y="230.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂w₁ = −0.0242</text>
+<line x1="313.0" y1="225.0" x2="288.0" y2="225.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<text x="300.0" y="263.0" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626" >× σ′ = 0.2350 × x</text>
+<line x1="730.0" y1="127.0" x2="730.0" y2="203.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<rect x="435.0" y="281.0" width="250.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="560.0" y="305.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂w₂ = ∂L/∂z₂ · a₁ = −0.1284</text>
+<line x1="560.0" y1="247.0" x2="560.0" y2="279.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<text x="40.0" y="300.0" text-anchor="start" font-size="14" font-weight="700" fill="#dc2626" >← BACKWARD</text>
+</svg>

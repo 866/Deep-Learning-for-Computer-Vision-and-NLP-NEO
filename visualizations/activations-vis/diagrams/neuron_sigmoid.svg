@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/></marker><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="380" rx="12" fill="#ffffff"/>
+<text x="450.0" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Приклад 1.2 — нейрон із Sigmoid</text>
+<circle cx="80" cy="110.0" r="28" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="80.0" y="108.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" >x₁</text>
+<text x="80.0" y="125.0" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2933" >1</text>
+<line x1="110.0" y1="110.0" x2="420.0" y2="168.5" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="222" y="117.17500000000001" width="96" height="22" rx="5" fill="#ffffff"/>
+<text x="270.0" y="133.2" text-anchor="middle" font-size="14" font-weight="700" fill="#d97706" >w₁ = 0.5</text>
+<circle cx="80" cy="200.0" r="28" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="80.0" y="198.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" >x₂</text>
+<text x="80.0" y="215.0" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2933" >0.5</text>
+<line x1="110.0" y1="200.0" x2="420.0" y2="200.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="222" y="175.0" width="96" height="22" rx="5" fill="#ffffff"/>
+<text x="270.0" y="191.0" text-anchor="middle" font-size="14" font-weight="700" fill="#d97706" >w₂ = 1</text>
+<circle cx="80" cy="290.0" r="28" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="80.0" y="288.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" >x₃</text>
+<text x="80.0" y="305.0" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2933" >1</text>
+<line x1="110.0" y1="290.0" x2="420.0" y2="231.5" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="222" y="232.825" width="96" height="22" rx="5" fill="#ffffff"/>
+<text x="270.0" y="248.8" text-anchor="middle" font-size="14" font-weight="700" fill="#d97706" >w₃ = -0.5</text>
+<text x="470.0" y="124.0" text-anchor="middle" font-size="14" font-weight="700" fill="#d97706" >b = 0</text>
+<line x1="470.0" y1="130.0" x2="470.0" y2="151.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="470" cy="200" r="46" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="470.0" y="194.0" text-anchor="middle" font-size="24" font-weight="700" fill="#d97706" >Σ</text>
+<text x="470.0" y="220.0" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2933" >z = 0.5</text>
+<line x1="518.0" y1="200.0" x2="578.0" y2="200.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="582" y="150" width="116" height="100" rx="10" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="640.0" y="242.0" text-anchor="middle" font-size="13" font-weight="700" fill="#52606d" >Sigmoid</text>
+<line x1="595" y1="222" x2="685" y2="222" stroke="#7b8794" stroke-width="1"/>
+<line x1="640.0" y1="222" x2="640.0" y2="162" stroke="#7b8794" stroke-width="1"/>
+<polyline points="595.0,221.8 596.5,221.7 598.0,221.7 599.5,221.6 601.0,221.6 602.5,221.5 604.0,221.4 605.5,221.2 607.0,221.1 608.5,220.9 610.0,220.7 611.5,220.4 613.0,220.1 614.5,219.7 616.0,219.3 617.5,218.7 619.0,218.1 620.5,217.4 622.0,216.5 623.5,215.5 625.0,214.4 626.5,213.0 628.0,211.5 629.5,209.9 631.0,208.0 632.5,205.9 634.0,203.7 635.5,201.3 637.0,198.8 638.5,196.2 640.0,193.5 641.5,190.8 643.0,188.2 644.5,185.7 646.0,183.3 647.5,181.1 649.0,179.0 650.5,177.1 652.0,175.5 653.5,174.0 655.0,172.6 656.5,171.5 658.0,170.5 659.5,169.6 661.0,168.9 662.5,168.3 664.0,167.7 665.5,167.3 667.0,166.9 668.5,166.6 670.0,166.3 671.5,166.1 673.0,165.9 674.5,165.8 676.0,165.6 677.5,165.5 679.0,165.4 680.5,165.4 682.0,165.3 683.5,165.3 685.0,165.2" fill="none" stroke="#059669" stroke-width="2.5"/>
+<line x1="700.0" y1="200.0" x2="790.0" y2="200.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="830" cy="200" r="34" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="830.0" y="197.0" text-anchor="middle" font-size="15" font-weight="700" fill="#059669" >y</text>
+<text x="830.0" y="215.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2933" >0.6225</text>
+<text x="470.0" y="358.0" text-anchor="middle" font-size="14" font-weight="400" fill="#52606d" >z = Σ wᵢ·xᵢ + b   →   y = Sigmoid(z)</text>
+</svg>

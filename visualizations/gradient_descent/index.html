@@ -120,7 +120,7 @@
       <span><i class="bar" style="background:var(--accent)"></i>gradient arrow</span>
       <span><i style="background:var(--true)"></i>true (w*, b*)</span>
       <span><i class="bar" style="background:var(--trail)"></i>GD trail</span>
-      <span>drag to rotate · scroll to zoom · right-drag to pan</span>
+      <span>drag to rotate · scroll to zoom · right- or middle-drag to pan</span>
     </div>
   </section>
 
@@ -439,6 +439,33 @@ function trackInteraction() {
     }
     if (dragging3d) { dragging3d = false; scheduleUpdate(); }
   };
+  // Middle-button drag = pan only (Plotly maps it to zoom by default). We intercept the
+  // mouse events before Plotly's camera sees them and translate the camera ourselves.
+  let midPan = null;
+  const scene3d = () => { const gd = $("plot3d"); return gd._fullLayout && gd._fullLayout.scene && gd._fullLayout.scene._scene; };
+  el.addEventListener("mousedown", e => {
+    if (e.button !== 1) return;
+    e.preventDefault(); e.stopPropagation();           // also blocks the browser's autoscroll
+    midPan = { x: e.clientX, y: e.clientY };
+  }, true);
+  window.addEventListener("mousemove", e => {
+    if (!midPan) return;
+    e.preventDefault(); e.stopPropagation();
+    const sc = scene3d(); if (!sc || !sc.camera) return;
+    const cam = sc.camera, h = el.clientHeight || 1;
+    const dx = (e.clientX - midPan.x) / h, dy = (e.clientY - midPan.y) / h;
+    midPan.x = e.clientX; midPan.y = e.clientY;
+    const k = (cam.translateSpeed || 1) * (cam.distance || 1);
+    // same formula Plotly uses for right-drag; the keyframe must be stamped "now"
+    // (camera.pan() stamps it at the last keyframe time, which is ignored)
+    cam.view.pan(performance.now(), -dx * k, dy * k, 0);
+  }, true);
+  window.addEventListener("mouseup", e => {
+    if (!midPan || e.button !== 1) return;
+    e.preventDefault(); e.stopPropagation();
+    midPan = null;
+    saveCamera();                                      // keep the panned view across redraws
+  }, true);
   window.addEventListener("pointerup", release, true);
   window.addEventListener("pointercancel", release, true);
   el.addEventListener("wheel", () => {

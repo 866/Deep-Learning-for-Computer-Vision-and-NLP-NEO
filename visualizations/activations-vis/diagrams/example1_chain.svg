@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/></marker><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="980" height="470" rx="12" fill="#ffffff"/>
+<text x="490.0" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Приклад 2.1 — повний цикл навчання одного нейрона</text>
+<rect x="25.0" y="61.0" width="90.0" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="70.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >x₀ = 1</text>
+<text x="175.0" y="74.0" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706" >w₀ = 0.1</text>
+<line x1="116.0" y1="80.0" x2="262.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="25.0" y="111.0" width="90.0" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="70.0" y="135.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >x₁ = 2</text>
+<text x="175.0" y="124.0" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706" >w₁ = 0.2</text>
+<line x1="116.0" y1="130.0" x2="262.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="25.0" y="161.0" width="90.0" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="70.0" y="185.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >x₂ = 3</text>
+<text x="175.0" y="174.0" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706" >w₂ = 0.3</text>
+<line x1="116.0" y1="180.0" x2="262.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="270.0" y="111.0" width="80.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="310.0" y="135.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >Σ</text>
+<rect x="395.0" y="111.0" width="110.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="450.0" y="135.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z = 1.4</text>
+<line x1="352.0" y1="130.0" x2="392.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="545.0" y="111.0" width="110.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="600.0" y="135.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >sigmoid</text>
+<line x1="507.0" y1="130.0" x2="542.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="695.0" y="111.0" width="130.0" height="38" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="760.0" y="135.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >y = 0.8022</text>
+<line x1="657.0" y1="130.0" x2="692.0" y2="130.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="615.0" y="196.0" width="290.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="760.0" y="220.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >t = 1   →   L = ½(y − t)² = 0.0196</text>
+<line x1="760.0" y1="146.0" x2="760.0" y2="194.0" stroke="#7b8794" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="905.0" y="280.0" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626" >BACKWARD</text>
+<rect x="595.0" y="286.0" width="330.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="760.0" y="310.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >δ = ∂L/∂z = (y − t)·y(1 − y) = −0.03139</text>
+<line x1="760.0" y1="236.0" x2="760.0" y2="284.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<rect x="305.0" y="264.0" width="190.0" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="400.0" y="288.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂w₀ = −0.03139</text>
+<text x="400.0" y="310.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂w₁ = −0.06278</text>
+<text x="400.0" y="332.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >∂L/∂w₂ = −0.09417</text>
+<line x1="593.0" y1="305.0" x2="497.0" y2="305.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<rect x="210.0" y="401.0" width="380.0" height="38" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="400.0" y="425.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >w₀ = 0.10314   w₁ = 0.20628   w₂ = 0.30942</text>
+<line x1="400.0" y1="350.0" x2="400.0" y2="398.0" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arR)"/>
+<text x="415.0" y="377.0" text-anchor="start" font-size="13" font-weight="400" fill="#52606d" >gradient descent:  w ← w − η·∂L/∂w   (η = 0.1)</text>
+</svg>

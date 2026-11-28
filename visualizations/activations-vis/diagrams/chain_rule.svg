@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="170" viewBox="0 0 900 170" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/></marker><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="170" rx="12" fill="#ffffff"/>
+<text x="450.0" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Ланцюжок впливу ваги w₁ на помилку J</text>
+<rect x="32.0" y="61.0" width="56.0" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="60.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >w₁</text>
+<rect x="144.0" y="61.0" width="56.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="172.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z₁</text>
+<line x1="90.0" y1="80.0" x2="141.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="256.0" y="61.0" width="56.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="284.0" y="85.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >a₁</text>
+<line x1="202.0" y1="80.0" x2="253.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="368.0" y="61.0" width="56.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="396.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z₂</text>
+<line x1="314.0" y1="80.0" x2="365.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="480.0" y="61.0" width="56.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="508.0" y="85.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >a₂</text>
+<line x1="426.0" y1="80.0" x2="477.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="592.0" y="61.0" width="56.0" height="38" rx="8" fill="#f5f7fa" stroke="#7b8794" stroke-width="1.5"/>
+<text x="620.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >z₃</text>
+<line x1="538.0" y1="80.0" x2="589.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="704.0" y="61.0" width="56.0" height="38" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="732.0" y="85.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933" >a₃</text>
+<line x1="650.0" y1="80.0" x2="701.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<rect x="816.0" y="61.0" width="56.0" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="844.0" y="85.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2933" >J</text>
+<line x1="762.0" y1="80.0" x2="813.0" y2="80.0" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+<text x="116.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂z₁/∂w₁</text>
+<text x="228.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂a₁/∂z₁</text>
+<text x="340.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂z₂/∂a₁</text>
+<text x="452.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂a₂/∂z₂</text>
+<text x="564.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂z₃/∂a₂</text>
+<text x="676.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂a₃/∂z₃</text>
+<text x="788.0" y="130.0" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626" >∂J/∂a₃</text>
+<text x="450.0" y="158.0" text-anchor="middle" font-size="13" font-weight="400" fill="#52606d" font-style="italic">∂J/∂w₁ = добуток усіх локальних похідних уздовж шляху</text>
+</svg>

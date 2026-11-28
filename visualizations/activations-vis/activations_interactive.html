@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLU, Sigmoid, MSE — функції та їх похідні</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #1c1917; --muted: #78716c;
+    --grid: #e7e5e4; --axis: #a8a29e; --border: #e7e5e4;
+    --f: #2563eb; --df: #dc2626; --tan: #9ca3af;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1f1e1d; --ink: #f5f5f4; --muted: #a8a29e;
+      --grid: #2e2d2b; --axis: #57534e; --border: #2e2d2b;
+      --f: #60a5fa; --df: #f87171; --tan: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 24px;
+  }
+  h2 { font-size: 18px; margin: 0 0 2px; }
+  .formula { color: var(--muted); font-family: ui-monospace, "Cascadia Code", Menlo, monospace; font-size: 13.5px; margin-bottom: 12px; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 18px; height: 3px; border-radius: 2px;
+    vertical-align: middle; margin-right: 6px; background: currentColor;
+  }
+  .legend .lf { color: var(--f); } .legend .ldf { color: var(--df); }
+  .legend .ltan::before { background: repeating-linear-gradient(90deg, var(--tan) 0 4px, transparent 4px 7px); }
+  .legend span { color: var(--muted); }
+  canvas { width: 100%; height: 320px; display: block; cursor: crosshair; touch-action: none; }
+  .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; margin-top: 10px; }
+  .controls label { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  .controls output { font-family: ui-monospace, Menlo, monospace; min-width: 64px; text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--f); }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
+  .readout > div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .readout .k { font-size: 12.5px; color: var(--muted); }
+  .readout .v { font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .readout .v.f { color: var(--f); } .readout .v.df { color: var(--df); }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Функції активації, функція втрат та їх похідні</h1>
+  <p class="lead">Рухайте повзунок або клацайте/тягніть мишкою прямо по графіку. Сіра пунктирна лінія — дотична в поточній точці: її нахил дорівнює значенню похідної.</p>
+
+  <section id="relu">
+    <h2>ReLU</h2>
+    <div class="formula">ReLU(z) = max(0, z) &nbsp;&nbsp;|&nbsp;&nbsp; ReLU′(z) = 1, якщо z &gt; 0; &nbsp;0, якщо z &lt; 0</div>
+    <div class="legend"><span class="lf">ReLU(z)</span><span class="ldf">ReLU′(z)</span><span class="ltan">дотична</span></div>
+    <canvas></canvas>
+    <div class="controls">
+      <label for="relu-z">z</label>
+      <input id="relu-z" type="range" min="-10" max="10" step="0.01" value="2">
+      <output></output>
+    </div>
+    <div class="readout">
+      <div><div class="k">ReLU(z)</div><div class="v f" data-out="f"></div></div>
+      <div><div class="k">ReLU′(z)</div><div class="v df" data-out="df"></div></div>
+    </div>
+    <p class="note">У точці z = 0 похідна формально не визначена; на практиці (як і в PyTorch) беруть ReLU′(0) = 0.</p>
+  </section>
+
+  <section id="sigmoid">
+    <h2>Sigmoid</h2>
+    <div class="formula">σ(z) = 1 / (1 + e<sup>−z</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; σ′(z) = σ(z) · (1 − σ(z))</div>
+    <div class="legend"><span class="lf">σ(z)</span><span class="ldf">σ′(z)</span><span class="ltan">дотична</span></div>
+    <canvas></canvas>
+    <div class="controls">
+      <label for="sig-z">z</label>
+      <input id="sig-z" type="range" min="-10" max="10" step="0.01" value="0">
+      <output></output>
+    </div>
+    <div class="readout">
+      <div><div class="k">σ(z)</div><div class="v f" data-out="f"></div></div>
+      <div><div class="k">σ′(z) = σ(1 − σ)</div><div class="v df" data-out="df"></div></div>
+    </div>
+    <p class="note">Максимум похідної — 0.25 при z = 0. При великих |z| похідна майже нуль (затухання градієнта).</p>
+  </section>
+
+  <section id="loss">
+    <h2>Квадратична помилка (Squared Error)</h2>
+    <div class="formula">L(ŷ) = ½ · (ŷ − y)² &nbsp;&nbsp;|&nbsp;&nbsp; dL/dŷ = ŷ − y</div>
+    <div class="legend"><span class="lf">L(ŷ)</span><span class="ldf">dL/dŷ</span><span class="ltan">дотична</span></div>
+    <canvas></canvas>
+    <div class="controls">
+      <label for="loss-yhat">ŷ</label>
+      <input id="loss-yhat" type="range" min="-5" max="5" step="0.01" value="2.5">
+      <output></output>
+      <label for="loss-y">y</label>
+      <input id="loss-y" type="range" min="-3" max="3" step="0.01" value="1">
+      <output></output>
+    </div>
+    <div class="readout">
+      <div><div class="k">ŷ − y</div><div class="v" data-out="diff"></div></div>
+      <div><div class="k">L = ½(ŷ − y)²</div><div class="v f" data-out="f"></div></div>
+      <div><div class="k">dL/dŷ = ŷ − y</div><div class="v df" data-out="df"></div></div>
+    </div>
+    <p class="note">ŷ — передбачення мережі, y — правильна відповідь (рухайте другий повзунок). Мінімум втрат L = 0 при ŷ = y; там же похідна дорівнює нулю. Знак похідної показує, в який бік зменшувати ŷ.</p>
+  </section>
+</main>
+
+<script>
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const fmt = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
+
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/**
+ * A chart with f and f' on shared axes, a moving point and a tangent line.
+ * cfg: { root, xMin, xMax, yMin, yMax, xSlider, f(x,p), df(x,p), params(), extra(x,p) }
+ */
+function makeChart(cfg) {
+  const root = document.getElementById(cfg.root);
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const slider = root.querySelector('#' + cfg.xSlider);
+  const sliders = [...root.querySelectorAll('input[type=range]')];
+  const pad = { l: 44, r: 14, t: 12, b: 28 };
+  let W = 0, H = 0;
+
+  const sx = x => pad.l + (x - cfg.xMin) / (cfg.xMax - cfg.xMin) * (W - pad.l - pad.r);
+  const sy = y => pad.t + (cfg.yMax - y) / (cfg.yMax - cfg.yMin) * (H - pad.t - pad.b);
+  const invX = px => cfg.xMin + (px - pad.l) / (W - pad.l - pad.r) * (cfg.xMax - cfg.xMin);
+
+  function niceStep(range, target) {
+    const raw = range / target, mag = 10 ** Math.floor(Math.log10(raw)), n = raw / mag;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag;
+  }
+
+  function curve(fn, p, color, width) {
+    const N = Math.max(400, Math.round(W * 2));
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    let prevX = null;
+    for (let i = 0; i <= N; i++) {
+      const x = cfg.xMin + (cfg.xMax - cfg.xMin) * i / N;
+      const X = sx(x), Y = sy(fn(x, p));
+      // break the line at jump discontinuities (e.g. ReLU' at 0)
+      const jump = prevX !== null && (cfg.breaks || []).some(b => prevX <= b && x > b);
+      if (prevX === null || jump) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      prevX = x;
+    }
+    ctx.stroke();
+  }
+
+  function dot(x, y, color) {
+    ctx.beginPath(); ctx.arc(sx(x), sy(y), 6, 0, Math.PI * 2);
+    ctx.fillStyle = css('--card'); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const p = cfg.params ? cfg.params() : {};
+    const x0 = +slider.value;
+    const fx = cfg.f(x0, p), dfx = cfg.df(x0, p);
+
+    // grid + tick labels
+    ctx.font = '12px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = css('--muted');
+    ctx.lineWidth = 1;
+    const xs = niceStep(cfg.xMax - cfg.xMin, 10), ys = niceStep(cfg.yMax - cfg.yMin, 6);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = Math.ceil(cfg.xMin / xs) * xs; x <= cfg.xMax + 1e-9; x += xs) {
+      ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(sx(x), pad.t); ctx.lineTo(sx(x), H - pad.b); ctx.stroke();
+      ctx.fillText(+x.toFixed(6), sx(x), H - pad.b + 6);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = Math.ceil(cfg.yMin / ys) * ys; y <= cfg.yMax + 1e-9; y += ys) {
+      ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(pad.l, sy(y)); ctx.lineTo(W - pad.r, sy(y)); ctx.stroke();
+      ctx.fillText(+y.toFixed(6), pad.l - 6, sy(y));
+    }
+    // axes
+    ctx.strokeStyle = css('--axis'); ctx.lineWidth = 1.5;
+    if (cfg.yMin <= 0 && cfg.yMax >= 0) { ctx.beginPath(); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(W - pad.r, sy(0)); ctx.stroke(); }
+    if (cfg.xMin <= 0 && cfg.xMax >= 0) { ctx.beginPath(); ctx.moveTo(sx(0), pad.t); ctx.lineTo(sx(0), H - pad.b); ctx.stroke(); }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b); ctx.clip();
+
+    if (cfg.marker) cfg.marker(ctx, sx, sy, p, H, pad);
+
+    // vertical guide at current x
+    ctx.strokeStyle = css('--axis'); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(sx(x0), pad.t); ctx.lineTo(sx(x0), H - pad.b); ctx.stroke();
+
+    // tangent: y = f(x0) + f'(x0)(x - x0)
+    ctx.strokeStyle = css('--tan'); ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(sx(cfg.xMin), sy(fx + dfx * (cfg.xMin - x0)));
+    ctx.lineTo(sx(cfg.xMax), sy(fx + dfx * (cfg.xMax - x0)));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    curve(cfg.df, p, css('--df'), 2.5);
+    curve(cfg.f, p, css('--f'), 3);
+    dot(x0, dfx, css('--df'));
+    dot(x0, fx, css('--f'));
+    ctx.restore();
+
+    // readouts
+    sliders.forEach(s => s.nextElementSibling.textContent = (+s.value).toFixed(2));
+    root.querySelector('[data-out=f]').textContent = fmt(fx);
+    root.querySelector('[data-out=df]').textContent = fmt(dfx);
+    if (cfg.extra) cfg.extra(root, x0, p);
+  }
+
+  sliders.forEach(s => s.addEventListener('input', draw));
+
+  // drag on the chart to move the main slider
+  let dragging = false;
+  const setFromPointer = e => {
+    const r = canvas.getBoundingClientRect();
+    const x = Math.min(cfg.xMax, Math.max(cfg.xMin, invX(e.clientX - r.left)));
+    slider.value = Math.round(x / +slider.step) * +slider.step;
+    draw();
+  };
+  canvas.addEventListener('pointerdown', e => { dragging = true; canvas.setPointerCapture(e.pointerId); setFromPointer(e); });
+  canvas.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('pointercancel', () => dragging = false);
+
+  window.addEventListener('resize', draw);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  draw();
+}
+
+makeChart({
+  root: 'relu', xSlider: 'relu-z',
+  xMin: -10, xMax: 10, yMin: -1, yMax: 10.5, breaks: [0],
+  f: z => Math.max(0, z),
+  df: z => (z > 0 ? 1 : 0),
+});
+
+makeChart({
+  root: 'sigmoid', xSlider: 'sig-z',
+  xMin: -10, xMax: 10, yMin: -0.1, yMax: 1.1,
+  f: z => sigmoid(z),
+  df: z => { const s = sigmoid(z); return s * (1 - s); },
+});
+
+makeChart({
+  root: 'loss', xSlider: 'loss-yhat',
+  xMin: -5, xMax: 5, yMin: -9, yMax: 33,
+  params: () => ({ y: +document.getElementById('loss-y').value }),
+  f: (yh, p) => 0.5 * (yh - p.y) ** 2,
+  df: (yh, p) => yh - p.y,
+  marker: (ctx, sx, sy, p, H, pad) => {   // mark the target y on the x-axis
+    ctx.strokeStyle = css('--muted'); ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(sx(p.y), sy(0) - 7); ctx.lineTo(sx(p.y), sy(0) + 7); ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.font = '12px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('y', sx(p.y), sy(0) - 9);
+  },
+  extra: (root, yh, p) => { root.querySelector('[data-out=diff]').textContent = fmt(yh - p.y); },
+});
+</script>
+</body>
+</html>
