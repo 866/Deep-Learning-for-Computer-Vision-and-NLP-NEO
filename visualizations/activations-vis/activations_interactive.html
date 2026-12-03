@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReLU, Sigmoid, MSE — функції та їх похідні</title>
+<title>ReLU, Sigmoid, Tanh, Softmax, MSE — функції та їх похідні</title>
 <style>
   :root {
     --bg: #fafaf9; --card: #ffffff; --ink: #1c1917; --muted: #78716c;
@@ -40,6 +40,7 @@
   .legend .ltan::before { background: repeating-linear-gradient(90deg, var(--tan) 0 4px, transparent 4px 7px); }
   .legend span { color: var(--muted); }
   canvas { width: 100%; height: 320px; display: block; cursor: crosshair; touch-action: none; }
+  #softmax canvas { cursor: default; }
   .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; margin-top: 10px; }
   .controls label { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
   .controls output { font-family: ui-monospace, Menlo, monospace; min-width: 64px; text-align: right; }
@@ -49,6 +50,11 @@
   .readout .k { font-size: 12.5px; color: var(--muted); }
   .readout .v { font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-variant-numeric: tabular-nums; }
   .readout .v.f { color: var(--f); } .readout .v.df { color: var(--df); }
+  .sm-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .sm-table th, .sm-table td { border-top: 1px solid var(--border); padding: 6px 8px; text-align: right; }
+  .sm-table th:first-child, .sm-table td:first-child { text-align: left; color: var(--muted); font-weight: normal; font-size: 12.5px; }
+  .sm-table td { font-family: ui-monospace, Menlo, monospace; }
+  .sm-table tr.p td:not(:first-child) { color: var(--f); font-weight: 600; }
   .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 </style>
 </head>
@@ -89,6 +95,54 @@
       <div><div class="k">σ′(z) = σ(1 − σ)</div><div class="v df" data-out="df"></div></div>
     </div>
     <p class="note">Максимум похідної — 0.25 при z = 0. При великих |z| похідна майже нуль (затухання градієнта).</p>
+  </section>
+
+  <section id="tanh">
+    <h2>Tanh</h2>
+    <div class="formula">tanh(z) = (e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e<sup>−z</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; tanh′(z) = 1 − tanh²(z)</div>
+    <div class="legend"><span class="lf">tanh(z)</span><span class="ldf">tanh′(z)</span><span class="ltan">дотична</span></div>
+    <canvas></canvas>
+    <div class="controls">
+      <label for="tanh-z">z</label>
+      <input id="tanh-z" type="range" min="-5" max="5" step="0.01" value="0.5">
+      <output></output>
+    </div>
+    <div class="readout">
+      <div><div class="k">tanh(z)</div><div class="v f" data-out="f"></div></div>
+      <div><div class="k">tanh′(z) = 1 − tanh²</div><div class="v df" data-out="df"></div></div>
+    </div>
+    <p class="note">Значення в діапазоні (−1, 1) і центровані навколо нуля. Максимум похідної — 1 при z = 0 (у 4 рази більше, ніж у сигмоїди), але при великих |z| градієнт так само затухає. Зв'язок із сигмоїдою: tanh(z) = 2σ(2z) − 1.</p>
+  </section>
+
+  <section id="softmax">
+    <h2>Softmax (5 класів)</h2>
+    <div class="formula">p<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup> &nbsp;&nbsp;|&nbsp;&nbsp; ∂p<sub>i</sub>/∂z<sub>j</sub> = p<sub>i</sub> · (δ<sub>ij</sub> − p<sub>j</sub>)</div>
+    <canvas></canvas>
+    <div class="controls">
+      <label for="sm-z1">z<sub>1</sub></label>
+      <input id="sm-z1" type="range" min="-5" max="5" step="0.01" value="2">
+      <output></output>
+      <label for="sm-z2">z<sub>2</sub></label>
+      <input id="sm-z2" type="range" min="-5" max="5" step="0.01" value="1">
+      <output></output>
+      <label for="sm-z3">z<sub>3</sub></label>
+      <input id="sm-z3" type="range" min="-5" max="5" step="0.01" value="0.5">
+      <output></output>
+      <label for="sm-z4">z<sub>4</sub></label>
+      <input id="sm-z4" type="range" min="-5" max="5" step="0.01" value="-1">
+      <output></output>
+      <label for="sm-z5">z<sub>5</sub></label>
+      <input id="sm-z5" type="range" min="-5" max="5" step="0.01" value="0">
+      <output></output>
+    </div>
+    <table class="sm-table">
+      <tr><th>клас</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+      <tr><td>логіт z<sub>i</sub></td><td data-sm="z"></td><td data-sm="z"></td><td data-sm="z"></td><td data-sm="z"></td><td data-sm="z"></td></tr>
+      <tr><td>e<sup>z<sub>i</sub></sup></td><td data-sm="e"></td><td data-sm="e"></td><td data-sm="e"></td><td data-sm="e"></td><td data-sm="e"></td></tr>
+      <tr class="p"><td>p<sub>i</sub></td><td data-sm="p"></td><td data-sm="p"></td><td data-sm="p"></td><td data-sm="p"></td><td data-sm="p"></td></tr>
+      <tr><td>∂p<sub>i</sub>/∂z<sub>i</sub> = p<sub>i</sub>(1 − p<sub>i</sub>)</td><td data-sm="d"></td><td data-sm="d"></td><td data-sm="d"></td><td data-sm="d"></td><td data-sm="d"></td></tr>
+    </table>
+    <p class="note">Σ e<sup>z<sub>j</sub></sup> = <span data-sm="sum"></span> &nbsp;·&nbsp; Σ p<sub>i</sub> = <span data-sm="psum"></span>. Ймовірності завжди додатні й у сумі дають 1. Додавання однієї й тієї ж константи до всіх логітів не змінює результат — важлива лише різниця між ними.</p>
   </section>
 
   <section id="loss">
@@ -257,6 +311,85 @@ makeChart({
   f: z => sigmoid(z),
   df: z => { const s = sigmoid(z); return s * (1 - s); },
 });
+
+makeChart({
+  root: 'tanh', xSlider: 'tanh-z',
+  xMin: -5, xMax: 5, yMin: -1.2, yMax: 1.2,
+  f: z => Math.tanh(z),
+  df: z => 1 - Math.tanh(z) ** 2,
+});
+
+(function softmaxChart() {
+  const root = document.getElementById('softmax');
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const sliders = [...root.querySelectorAll('input[type=range]')];
+  const K = sliders.length;
+  const pad = { l: 44, r: 14, t: 22, b: 28 };
+  let W = 0, H = 0;
+  const slot = () => (W - pad.l - pad.r) / K;
+  const sy = y => pad.t + (1 - y) * (H - pad.t - pad.b);
+
+  function softmax(z) {
+    const m = Math.max(...z);                  // subtract max for numerical stability
+    const e = z.map(v => Math.exp(v - m));
+    const s = e.reduce((a, b) => a + b, 0);
+    return e.map(v => v / s);
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const z = sliders.map(s => +s.value);
+    const p = softmax(z);
+    const best = p.indexOf(Math.max(...p));
+
+    ctx.font = '12px ui-monospace, Menlo, monospace';
+    ctx.lineWidth = 1;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 5; i++) {
+      const y = i / 5;
+      ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(pad.l, sy(y)); ctx.lineTo(W - pad.r, sy(y)); ctx.stroke();
+      ctx.fillStyle = css('--muted'); ctx.fillText(+y.toFixed(1), pad.l - 6, sy(y));
+    }
+    ctx.strokeStyle = css('--axis'); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(W - pad.r, sy(0)); ctx.stroke();
+
+    const bw = slot() * 0.6;
+    for (let i = 0; i < K; i++) {
+      const cx = pad.l + slot() * (i + 0.5);
+      ctx.fillStyle = css('--f');
+      ctx.globalAlpha = i === best ? 1 : 0.55;
+      ctx.fillRect(cx - bw / 2, sy(p[i]), bw, sy(0) - sy(p[i]));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(p[i].toFixed(3), cx, sy(p[i]) - 4);
+      ctx.fillStyle = css('--muted'); ctx.textBaseline = 'top';
+      ctx.fillText('клас ' + (i + 1), cx, H - pad.b + 6);
+    }
+
+    const e = z.map(v => Math.exp(v));
+    sliders.forEach(s => s.nextElementSibling.textContent = (+s.value).toFixed(2));
+    const cells = k => root.querySelectorAll(`[data-sm=${k}]`);
+    cells('z').forEach((c, i) => c.textContent = z[i].toFixed(2));
+    cells('e').forEach((c, i) => c.textContent = e[i].toFixed(3));
+    cells('p').forEach((c, i) => c.textContent = p[i].toFixed(4));
+    cells('d').forEach((c, i) => c.textContent = (p[i] * (1 - p[i])).toFixed(4));
+    cells('sum')[0].textContent = e.reduce((a, b) => a + b, 0).toFixed(3);
+    cells('psum')[0].textContent = p.reduce((a, b) => a + b, 0).toFixed(4);
+  }
+
+  sliders.forEach(s => s.addEventListener('input', draw));
+
+  window.addEventListener('resize', draw);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  draw();
+})();
 
 makeChart({
   root: 'loss', xSlider: 'loss-yhat',
